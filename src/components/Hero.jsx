@@ -5,7 +5,7 @@ const Hero = () => {
   const slides = [
     {
       id: 1,
-      image: "/images/hero-bg.jpg", 
+      image: "/images/hero-bg.png", 
       title: "Snack Smart. Live Healthy.",
       subtitle: "100% natural dehydrated fruit. No sugar added. Just pure crunch."
     },

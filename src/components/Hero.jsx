@@ -1,55 +1,104 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 const Hero = () => {
+  // 1. The Image Data
+  const slides = [
+    {
+      id: 1,
+      image: "/images/hero-bg.jpg", 
+      title: "Snack Smart. Live Healthy.",
+      subtitle: "100% natural dehydrated fruit. No sugar added. Just pure crunch."
+    },
+    {
+      id: 2,
+      image: "/images/hero-bg-2.jpg", 
+      title: "Fuel Your Adventure.",
+      subtitle: "Lightweight, mess-free, and nutrient-dense. The perfect hiking companion."
+    },
+    {
+      id: 3,
+      image: "/images/hero-bg-3.jpg", 
+      title: "From Farm to Bag.",
+      subtitle: "Sourced directly from local orchards to support our community."
+    }
+  ];
+
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // 2. Auto-Play Logic (5 Seconds)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    // 'pt-24' adds padding to the top so the fixed Navbar doesn't cover the text
-    <section id="home" className="bg-green-50 pt-28 pb-12 md:pt-36 md:pb-24 px-4">
-      <div className="container mx-auto flex flex-col md:flex-row items-center">
-        
-        {/* Left Side: Text Content */}
-        <div className="md:w-1/2 flex flex-col items-start text-left mb-10 md:mb-0 z-10">
-           
-           {/* Badge for Key Value Proposition */}
-          <span className="bg-orange-100 text-orange-800 text-sm font-bold px-3 py-1 rounded-full mb-4 border border-orange-200">
-             🌿 Locally Sourced & 100% Natural
-          </span>
+    <section id="home" className="relative w-full h-screen min-h-[600px] flex items-center bg-gray-900 overflow-hidden">
+      
+      {/* BACKGROUND SLIDER */}
+      {slides.map((slide, index) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+            index === currentSlide ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          {/* Image */}
+          <img
+            src={slide.image}
+            alt="Hero Background"
+            className="w-full h-full object-cover"
+          />
+          {/* Dark Overlay (Important for text readability) */}
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
+      ))}
+
+      {/* CONTENT LAYER */}
+      {/* Using 'px-8 md:px-16' to match the Navbar alignment perfectly */}
+      <div className="relative z-10 container mx-auto px-8 md:px-16 pt-20">
+        <div className="max-w-2xl text-left">
           
-          {/* Headline from Source [1] */}
-          <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
-            Snack Smart. <br />
-            <span className="text-green-700">Live Healthy.</span>
+          {/* Badge */}
+          <div className="inline-block mb-6 bg-green-600/90 backdrop-blur-md px-4 py-1 rounded-full border border-green-400">
+             <span className="text-white text-sm font-bold tracking-wide uppercase">
+               🌿 Locally Sourced
+             </span>
+          </div>
+
+          {/* Animated Text */}
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight drop-shadow-lg">
+            {slides[currentSlide].title}
           </h1>
           
-          {/* Subtext: Addressing the "Transparency" and "Health" problem [10, 12] */}
-          <p className="text-lg text-gray-700 mb-8 max-w-lg leading-relaxed">
-            Experience the crunch of pure fruit. TerraBite is shelf-stable, nutrient-dense, 
-            and contains <b>zero added sugars or preservatives</b>. Perfect for your busy lifestyle.
+          <p className="text-xl text-gray-100 mb-10 font-medium leading-relaxed max-w-lg drop-shadow-md">
+            {slides[currentSlide].subtitle}
           </p>
-          
-          {/* Call to Actions */}
-          <div className="flex space-x-4">
-            <a href="#products" className="bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg transform hover:-translate-y-1">
-              View Snacks
+
+          {/* Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4">
+            <a href="#products" className="bg-green-500 hover:bg-green-600 text-white text-lg font-bold py-4 px-8 rounded-full transition transform hover:scale-105 shadow-xl text-center">
+              View Our Snacks
             </a>
-            <a href="#process" className="border-2 border-green-700 text-green-700 hover:bg-green-100 font-bold py-3 px-8 rounded-lg transition duration-300">
-              Why Dehydrated?
+            <a href="#process" className="bg-transparent border-2 border-white hover:bg-white hover:text-green-800 text-white text-lg font-bold py-4 px-8 rounded-full transition text-center">
+              How It's Made
             </a>
           </div>
         </div>
+      </div>
 
-        {/* Right Side: Hero Image */}
-        <div className="md:w-1/2 relative flex justify-center">
-           {/* Decorative background blob (optional for visual flair) */}
-           <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-           <div className="absolute -bottom-8 left-20 w-72 h-72 bg-green-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-           
-           {/* Main Image */}
-          <img
-            src="/images/hero-bg.png"
-            alt="Healthy Dried Fruit Snacks"
-            className="relative rounded-2xl shadow-2xl w-full max-w-md object-cover h-80 md:h-[450px] border-4 border-white"
+      {/* SLIDER DOTS (Bottom) */}
+      <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex space-x-3 z-20">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentSlide(index)}
+            className={`transition-all duration-300 rounded-full h-3 ${
+              currentSlide === index ? "bg-green-500 w-12" : "bg-white/50 w-3 hover:bg-white"
+            }`}
           />
-        </div>
+        ))}
       </div>
     </section>
   );
